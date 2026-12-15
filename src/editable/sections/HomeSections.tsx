@@ -49,51 +49,6 @@ function fieldOf(post: SitePost | null | undefined, keys: string[]) {
   return ''
 }
 
-// Stable hash so derived ratings/counts stay consistent between renders.
-function hashStr(value: string) {
-  let h = 0
-  for (let i = 0; i < value.length; i += 1) h = (h * 31 + value.charCodeAt(i)) >>> 0
-  return h
-}
-
-function ratingOf(post: SitePost) {
-  const real = Number(getContent(post).rating)
-  if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
-  const h = hashStr(post.slug || post.id || post.title || 'x')
-  return Math.round((3.7 + (h % 13) / 10) * 10) / 10
-}
-
-function reviewsOf(post: SitePost) {
-  const real = Number(getContent(post).reviewCount ?? getContent(post).reviews)
-  if (real > 0) return Math.floor(real)
-  return 6 + (hashStr((post.slug || post.title || 'x') + 'r') % 480)
-}
-
-function Stars({ rating, className = 'h-4 w-4' }: { rating: number; className?: string }) {
-  const rounded = Math.round(rating)
-  return (
-    <span className="inline-flex items-center gap-[2px]" aria-label={`${rating} out of 5`}>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <Star
-          key={i}
-          className={`${className} ${i < rounded ? 'fill-[var(--slot4-accent)] text-[var(--slot4-accent)]' : 'fill-[var(--editable-border)] text-[var(--editable-border)]'}`}
-        />
-      ))}
-    </span>
-  )
-}
-
-function RatingRow({ post }: { post: SitePost }) {
-  const rating = ratingOf(post)
-  return (
-    <div className="mt-2 flex items-center gap-2">
-      <Stars rating={rating} className="h-4 w-4" />
-      <span className="text-sm font-bold text-[var(--slot4-page-text)]">{rating.toFixed(1)}</span>
-      <span className="text-sm text-[var(--slot4-muted-text)]">({reviewsOf(post)})</span>
-    </div>
-  )
-}
-
 const container = 'mx-auto w-full max-w-[var(--editable-container)] px-4 sm:px-6 lg:px-8'
 
 // Latest posts' real images (newest first, deduped, placeholders dropped).
@@ -257,7 +212,6 @@ function FeaturedListingCard({ post, href, index }: { post: SitePost; href: stri
         {location ? (
           <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-[var(--slot4-muted-text)]"><MapPin className="h-4 w-4 text-[var(--slot4-accent)]" /> {location}</p>
         ) : null}
-        <RatingRow post={post} />
         <p className="mt-2 line-clamp-2 flex-1 text-sm leading-6 text-[var(--slot4-muted-text)]">{getExcerpt(post, 120)}</p>
         <div className="mt-4 flex items-center justify-between border-t border-[var(--editable-border)] pt-4">
           <span className="editable-display text-xl font-bold text-[var(--slot4-accent)]">{price || 'View post'}</span>
@@ -318,7 +272,6 @@ function CompactCard({ post, href }: { post: SitePost; href: string }) {
         <h3 className="editable-display line-clamp-2 text-lg font-bold leading-snug tracking-[-0.01em] text-[var(--slot4-page-text)] group-hover:text-[var(--slot4-accent)]">
           {post.title}
         </h3>
-        <RatingRow post={post} />
         <p className="mt-2 line-clamp-2 flex-1 text-sm leading-6 text-[var(--slot4-muted-text)]">{getExcerpt(post, 100)}</p>
       </div>
     </Link>
